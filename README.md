@@ -10,7 +10,7 @@ This means, you will see the texts in end poem and acknowledgements projected in
 
 ![screenshot](https://github.com/KessokuTeaTime/Poem-of-Star-Wars/blob/artwork/content/screenshot-content-mc1.20.5.png?raw=true)
 
-> Star Wars layout works amazingly well with the new screen background on **Minecraft** `1.20.5+`.
+The mod is client-side and supports **Fabric** and **NeoForge** on **Minecraft 26.2**.
 
 May the force be with you!
 
