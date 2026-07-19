@@ -1,8 +1,14 @@
 package band.kessokuteatime.poemofstarwars.mixin;
 
-import net.minecraft.client.gui.Font;
+import band.kessokuteatime.poemofstarwars.client.CrawlLine;
+import band.kessokuteatime.poemofstarwars.client.CrawlRenderState;
+import it.unimi.dsi.fastutil.ints.IntSet;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.LogoRenderer;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -12,27 +18,24 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(WinScreen.class)
 public abstract class WinScreenMixin {
-	@Unique
-	private static final float CAMERA_DEPTH = 300.0F;
-	@Unique
-	private static final float FURTHEST_DEPTH = 1080.0F;
-	@Unique
-	private static final float HORIZON_HEIGHT = 0.15F;
-	@Unique
-	private static final float MAXIMUM_WIDTH_SCALE = 1.3F;
-	@Unique
-	private static final float VERTICAL_RANGE =
-			(1.0F - HORIZON_HEIGHT) * FURTHEST_DEPTH / CAMERA_DEPTH;
-
 	@Shadow
 	private float scroll;
 	@Shadow
 	@Final
 	private float unmodifiedScrollSpeed;
+	@Shadow
+	private List<FormattedCharSequence> lines;
+	@Shadow
+	private IntSet centeredLines;
+
+	@Unique
+	private List<CrawlLine> poemOfStarWars$crawlLines;
 
 	@Redirect(
 			method = "extractRenderState",
@@ -70,82 +73,49 @@ public abstract class WinScreenMixin {
 		pose.popMatrix();
 	}
 
-	@Redirect(
+	@Inject(
 			method = "extractRenderState",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;centeredText(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V"
-			)
+					target = "Lnet/minecraft/client/gui/components/LogoRenderer;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IFI)V",
+					shift = At.Shift.AFTER
+			),
+			cancellable = true
 	)
-	private void poemOfStarWars$drawCenteredText(
+	private void poemOfStarWars$submitCrawl(
 			GuiGraphicsExtractor graphics,
-			Font font,
-			FormattedCharSequence text,
-			int x,
-			int y,
-			int color
+			int mouseX,
+			int mouseY,
+			float partialTick,
+			CallbackInfo callback
 	) {
-		poemOfStarWars$drawPerspectiveText(graphics, font, text, x, y, color, true);
-	}
-
-	@Redirect(
-			method = "extractRenderState",
-			at = @At(
-					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V"
-			)
-	)
-	private void poemOfStarWars$drawText(
-			GuiGraphicsExtractor graphics,
-			Font font,
-			FormattedCharSequence text,
-			int x,
-			int y,
-			int color
-	) {
-		poemOfStarWars$drawPerspectiveText(graphics, font, text, x, y, color, false);
-	}
-
-	@Unique
-	private void poemOfStarWars$drawPerspectiveText(
-			GuiGraphicsExtractor graphics,
-			Font font,
-			FormattedCharSequence text,
-			int x,
-			int y,
-			int color,
-			boolean centered
-	) {
-		Matrix3x2fStack pose = graphics.pose();
-		float screenY = pose.m01() * x + pose.m11() * y + pose.m21();
-		float normalizedY = Mth.clamp(screenY / graphics.guiHeight(), 0.0F, 1.0F);
-		float distanceFromBottom = 1.0F - normalizedY;
-		float depth = Mth.lerp(distanceFromBottom, CAMERA_DEPTH, FURTHEST_DEPTH);
-		float perspective = CAMERA_DEPTH / depth;
-		float projectedY = graphics.guiHeight()
-				* (1.0F - distanceFromBottom * VERTICAL_RANGE * perspective);
-		float widthScale = MAXIMUM_WIDTH_SCALE * perspective;
-		float heightScale = VERTICAL_RANGE * perspective * perspective;
-		float fade = Math.min(1.0F, 2.0F * normalizedY);
-		fade *= fade;
-
-		int alpha = Math.round((color >>> 24) * fade);
-		if (alpha == 0) {
-			return;
+		graphics.pose().popMatrix();
+		Screen screen = (Screen) (Object) this;
+		if (this.poemOfStarWars$crawlLines == null) {
+			List<CrawlLine> cachedLines = new ArrayList<>(this.lines.size());
+			for (int index = 0; index < this.lines.size(); index++) {
+				FormattedCharSequence text = this.lines.get(index);
+				cachedLines.add(new CrawlLine(
+						text,
+						Minecraft.getInstance().font.width(text),
+						this.centeredLines.contains(index)
+				));
+			}
+			this.poemOfStarWars$crawlLines = List.copyOf(cachedLines);
 		}
 
-		int fadedColor = (color & 0x00FFFFFF) | (alpha << 24);
-		float centerX = graphics.guiWidth() / 2.0F;
-		pose.pushMatrix();
-		pose.translateLocal(0.0F, projectedY - screenY);
-		pose.translate(centerX, y);
-		pose.scale(widthScale, heightScale);
-		pose.translate(-centerX, -y);
-		if (centered) {
-			graphics.centeredText(font, text, x, y, fadedColor);
-		} else {
-			graphics.text(font, text, x, y, fadedColor);
-		}
-		pose.popMatrix();
+		float lastLineY = screen.height + 150.0F + (this.lines.size() - 1) * 12.0F;
+		float maximumScroll = lastLineY - (screen.height / 2.0F - 6.0F);
+		float effectiveScroll = Math.min(this.scroll, maximumScroll);
+		float firstLineY = screen.height + 150.0F - effectiveScroll;
+		((GuiGraphicsExtractorAccessor) graphics).poemOfStarWars$getRenderState()
+				.addPicturesInPictureState(new CrawlRenderState(
+						this.poemOfStarWars$crawlLines,
+						firstLineY,
+						screen.width,
+						screen.height,
+						null
+				));
+		callback.cancel();
 	}
 }

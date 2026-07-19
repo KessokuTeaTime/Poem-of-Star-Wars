@@ -6,7 +6,7 @@ A long time ago in a galaxy far, far away...
 
 **Poem o' Star Wars** makes your credit screens styled like the **Star Wars** series' movie openings!
 
-This means, you will see the texts in end poem and acknowledgements projected in a trapezoid perspective:
+This means the end poem and acknowledgements are rendered on a true 3D perspective plane, with the lines converging toward a shared vanishing point:
 
 ![screenshot](https://github.com/KessokuTeaTime/Poem-of-Star-Wars/blob/artwork/content/screenshot-content-mc1.20.5.png?raw=true)
 

@@ -16,11 +16,17 @@
   "license": "GPL-3.0-only",
   "icon": "assets/poemofstarwars/icon.png",
   "environment": "client",
+  "entrypoints": {
+    "client": [
+      "band.kessokuteatime.poemofstarwars.fabric.PoemOfStarWarsFabric"
+    ]
+  },
   "mixins": [
     "poemofstarwars.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabricLoaderVersion}",
+    "fabric-api": ">=${fabricApiVersion}",
     "minecraft": "${fabricMinecraftVersionRange}",
     "java": ">=${javaVersion}"
   }

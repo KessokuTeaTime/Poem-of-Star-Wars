@@ -72,6 +72,7 @@ subprojects {
 			"minecraftVersion" to minecraftVersion,
 			"fabricMinecraftVersionRange" to rootLibs.versions.fabric.minecraft.range.get(),
 			"fabricLoaderVersion" to rootLibs.versions.fabric.loader.get(),
+			"fabricApiVersion" to rootLibs.versions.fabric.api.get(),
 			"javaFmlVersionRange" to "[${rootLibs.versions.javafml.get()},)",
 			"neoforgeVersionRange" to rootLibs.versions.neoforge.range.get(),
 			"neoforgeMinecraftVersionRange" to rootLibs.versions.neoforge.minecraft.range.get()

@@ -27,6 +27,7 @@ configurations.named("developmentFabric") {
 
 dependencies {
 	add("implementation", libs.fabric.loader)
+	add("implementation", libs.fabric.api)
 	common(project(path = ":common")) {
 		isTransitive = false
 	}
