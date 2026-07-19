@@ -72,10 +72,13 @@ public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderSta
 		crawlPose.scale(widthScale, planeScale, 1.0F);
 
 		for (int index = 0; index < state.lines().size(); index++) {
-			float screenY = state.firstLineY() + index * LINE_HEIGHT;
-			if (screenY + 20.0F <= 0.0F || screenY >= viewportHeight) {
+			float rawScreenY = state.firstLineY() + index * LINE_HEIGHT;
+			if (rawScreenY + 20.0F <= 0.0F || rawScreenY >= viewportHeight) {
 				continue;
 			}
+			float screenY = index == state.lines().size() - 1
+					? Math.max(rawScreenY, viewportHeight * 0.5F - 6.0F)
+					: rawScreenY;
 
 			CrawlLine line = state.lines().get(index);
 			float x = line.centered() ? -line.width() * 0.5F : -128.0F;
@@ -90,7 +93,7 @@ public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderSta
 					x,
 					screenY - viewportHeight,
 					line.text(),
-					false,
+					true,
 					Font.DisplayMode.NORMAL,
 					LightCoordsUtil.FULL_BRIGHT,
 					alpha << 24 | 0xFFFFFF,

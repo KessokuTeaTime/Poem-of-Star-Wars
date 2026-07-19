@@ -53,7 +53,10 @@ public abstract class WinScreenMixin {
 	) {
 		float elapsedTicks = scroll / unmodifiedScrollSpeed;
 		float opacity = Mth.clamp(
-				Math.min(elapsedTicks * 0.02F, 1.0F - (elapsedTicks - 100.0F) * 0.02F),
+				Math.min(
+						elapsedTicks * 0.02F,
+						1.0F - (scroll - 100.0F) / unmodifiedScrollSpeed * 0.02F
+				),
 				0.0F,
 				1.0F
 		);
@@ -104,10 +107,7 @@ public abstract class WinScreenMixin {
 			this.poemOfStarWars$crawlLines = List.copyOf(cachedLines);
 		}
 
-		float lastLineY = screen.height + 150.0F + (this.lines.size() - 1) * 12.0F;
-		float maximumScroll = lastLineY - (screen.height / 2.0F - 6.0F);
-		float effectiveScroll = Math.min(this.scroll, maximumScroll);
-		float firstLineY = screen.height + 150.0F - effectiveScroll;
+		float firstLineY = screen.height + 150.0F - this.scroll;
 		((GuiGraphicsExtractorAccessor) graphics).poemOfStarWars$getRenderState()
 				.addPicturesInPictureState(new CrawlRenderState(
 						this.poemOfStarWars$crawlLines,
