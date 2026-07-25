@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegis
 public final class PoemOfStarWarsFabric implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		PictureInPictureRendererRegistry.register(context -> new CrawlRenderer());
+		PictureInPictureRendererRegistry.register(context ->
+				new CrawlRenderer(context.minecraft().renderBuffers().bufferSource()));
 	}
 }

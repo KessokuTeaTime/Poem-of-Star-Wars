@@ -9,8 +9,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 
 public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderState> {
@@ -26,17 +26,17 @@ public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderSta
 	private final ProjectionMatrixBuffer projectionMatrixBuffer =
 			new ProjectionMatrixBuffer("Poem of Star Wars crawl");
 
+	public CrawlRenderer(MultiBufferSource.BufferSource bufferSource) {
+		super(bufferSource);
+	}
+
 	@Override
 	public Class<CrawlRenderState> getRenderStateClass() {
 		return CrawlRenderState.class;
 	}
 
 	@Override
-	protected void renderToTexture(
-			CrawlRenderState state,
-			PoseStack ignoredPose,
-			SubmitNodeCollector submitNodeCollector
-	) {
+	protected void renderToTexture(CrawlRenderState state, PoseStack ignoredPose) {
 		int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
 		float viewportHeight = state.viewportHeight();
 		float textureWidth = state.viewportWidth() * guiScale;
@@ -88,19 +88,20 @@ public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderSta
 				continue;
 			}
 
-			submitNodeCollector.submitText(
-					crawlPose,
+			Minecraft.getInstance().font.drawInBatch(
+					line.text(),
 					x,
 					screenY - viewportHeight,
-					line.text(),
-					true,
-					Font.DisplayMode.NORMAL,
-					LightCoordsUtil.FULL_BRIGHT,
 					alpha << 24 | 0xFFFFFF,
+					true,
+					crawlPose.last().pose(),
+					this.bufferSource,
+					Font.DisplayMode.NORMAL,
 					0,
-					0
+					LightCoordsUtil.FULL_BRIGHT
 			);
 		}
+		this.bufferSource.endBatch();
 	}
 
 	private static float normalizedDeviceY(float screenY) {
