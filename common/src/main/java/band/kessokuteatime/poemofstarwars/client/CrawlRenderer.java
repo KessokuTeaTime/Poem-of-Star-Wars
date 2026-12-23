@@ -4,7 +4,6 @@ import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.Projection;
@@ -34,13 +33,13 @@ public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderSta
 	@Override
 	protected void renderToTexture(
 			CrawlRenderState state,
-			PoseStack ignoredPose,
+			PoseStack targetPose,
 			SubmitNodeCollector submitNodeCollector
 	) {
-		int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
+		float renderScale = targetPose.last().pose().m00();
 		float viewportHeight = state.viewportHeight();
-		float textureWidth = state.viewportWidth() * guiScale;
-		float textureHeight = viewportHeight * guiScale;
+		float textureWidth = state.viewportWidth() * renderScale;
+		float textureHeight = viewportHeight * renderScale;
 		float nearDepth = viewportHeight * NEAR_DEPTH_FACTOR;
 		float farDepth = viewportHeight * FAR_DEPTH_FACTOR;
 		float tangent = (float) Math.tan(Math.toRadians(FIELD_OF_VIEW * 0.5F));
@@ -54,8 +53,8 @@ public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderSta
 		float widthScale = NEAR_WIDTH_SCALE * 2.0F * nearDepth * tangent / viewportHeight;
 
 		this.projection.setupPerspective(
-				0.05F * guiScale,
-				(farDepth + viewportHeight) * guiScale,
+				0.05F * renderScale,
+				(farDepth + viewportHeight) * renderScale,
 				FIELD_OF_VIEW,
 				textureWidth,
 				textureHeight
@@ -66,19 +65,19 @@ public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderSta
 		);
 
 		PoseStack crawlPose = new PoseStack();
-		crawlPose.scale(guiScale, guiScale, guiScale);
+		crawlPose.scale(renderScale, renderScale, renderScale);
 		crawlPose.translate(0.0F, nearY, -nearDepth);
 		crawlPose.mulPose(Axis.XP.rotationDegrees(planeAngle));
 		crawlPose.scale(widthScale, planeScale, 1.0F);
 
 		for (int index = 0; index < state.lines().size(); index++) {
 			float rawScreenY = state.firstLineY() + index * LINE_HEIGHT;
-			if (rawScreenY + 20.0F <= 0.0F || rawScreenY >= viewportHeight) {
-				continue;
-			}
 			float screenY = index == state.lines().size() - 1
 					? Math.max(rawScreenY, viewportHeight * 0.5F - 6.0F)
 					: rawScreenY;
+			if (screenY + 20.0F <= 0.0F || screenY >= viewportHeight) {
+				continue;
+			}
 
 			CrawlLine line = state.lines().get(index);
 			float x = line.centered() ? -line.width() * 0.5F : -128.0F;

@@ -93,6 +93,8 @@ publisher {
 	gameVersions.set(libs.versions.supported.minecraft.get().split(","))
 	loaders.set(listOf("fabric"))
 	curseEnvironment.set("client")
+	modrinthDepends.required("fabric-api")
+	curseDepends.required("fabric-api")
 	displayName.set("${libs.versions.display.name.get()} ${libs.versions.mod.get()} for Fabric ${libs.versions.minecraft.get()}")
 	artifact.set(tasks.shadowJar)
 	addAdditionalFile(tasks.sourcesJar)
