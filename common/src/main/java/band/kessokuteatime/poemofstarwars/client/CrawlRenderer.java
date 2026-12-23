@@ -67,9 +67,8 @@ public final class CrawlRenderer extends PictureInPictureRenderer<CrawlRenderSta
 		PoseStack crawlPose = new PoseStack();
 		crawlPose.scale(renderScale, renderScale, renderScale);
 		crawlPose.translate(0.0F, nearY, -nearDepth);
-		crawlPose.mulPose(Axis.XP.rotationDegrees(planeAngle));
+		crawlPose.rotateDegrees(Axis.XP, planeAngle);
 		crawlPose.scale(widthScale, planeScale, 1.0F);
-
 		for (int index = 0; index < state.lines().size(); index++) {
 			float rawScreenY = state.firstLineY() + index * LINE_HEIGHT;
 			float screenY = index == state.lines().size() - 1
