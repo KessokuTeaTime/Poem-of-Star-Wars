@@ -10,7 +10,7 @@ This means the end poem and acknowledgements are rendered on a true 3D perspecti
 
 ![screenshot](https://github.com/KessokuTeaTime/Poem-of-Star-Wars/blob/artwork/content/screenshot-content-mc1.20.5.png?raw=true)
 
-The mod is client-side and supports **Fabric** and **NeoForge** on **Minecraft 26.2**.
+Client-side only. Supports Minecraft 26.2 on Fabric and NeoForge. Fabric requires Fabric API.
 
 May the force be with you!
 
